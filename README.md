@@ -7,7 +7,7 @@
 ## 页面
 
 - [研学出行审核](https://sean-daniel.github.io/jiaoguan-demo/%E7%A0%94%E5%AD%A6%E5%87%BA%E8%A1%8C%E5%AE%A1%E6%A0%B8.html)：审核主页面，按车驾安全信息、车辆实况视频、运营资质信息分模块展示。
-- [拍摄视频](https://sean-daniel.github.io/jiaoguan-demo/%E6%8B%8D%E6%91%84%E8%A7%86%E9%A2%91.html)：车况视频拍摄模拟页，点击“开始录制”播放示例视频并模拟实时拍摄。
+- [车辆安全查验拍摄](https://sean-daniel.github.io/jiaoguan-demo/%E8%BD%A6%E8%BE%86%E5%AE%89%E5%85%A8%E6%9F%A5%E9%AA%8C%E6%8B%8D%E6%91%84.html)：微信小程序风格的车况视频拍摄页，点击“开始录制”播放示例视频并模拟连续拍摄。
 
 ## 说明
 

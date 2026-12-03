@@ -1,0 +1,1661 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#dce8ff">
+  <title>车辆安全查验拍摄 · 交管研学出行</title>
+  <style>
+:root {
+  --blue: #4e79f6;
+  --blue-deep: #3158d5;
+  --ink: #13213a;
+  --muted: #8894a7;
+  --line: rgba(28, 51, 93, .09);
+  --red: #e7503e;
+  --green: #1fa474;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font);
+  background:
+    radial-gradient(900px 620px at 8% 8%, rgba(255, 255, 255, .82), transparent 55%),
+    radial-gradient(780px 600px at 90% 80%, rgba(164, 186, 255, .62), transparent 64%),
+    linear-gradient(145deg, #c9d8f2 0%, #e8edf8 46%, #d6e1f4 100%);
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(78, 121, 246, .35);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 420px;
+  height: min(900px, calc(100dvh - 40px));
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 46px;
+  background:
+    radial-gradient(70% 35% at 82% 0%, rgba(119, 143, 255, .4), transparent 76%),
+    radial-gradient(73% 35% at 8% 4%, rgba(122, 212, 255, .5), transparent 73%),
+    linear-gradient(158deg, #dfeaff 0%, #edf1ff 38%, #f7f8fb 70%, #f2f4f8 100%);
+  box-shadow:
+    0 45px 110px rgba(45, 66, 111, .25),
+    0 8px 28px rgba(45, 66, 111, .12),
+    inset 0 0 0 1px rgba(255, 255, 255, .72);
+}
+
+.app::before {
+  position: absolute;
+  z-index: -1;
+  top: -80px;
+  right: -130px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: rgba(128, 115, 255, .18);
+  filter: blur(28px);
+  content: "";
+}
+
+.app::after {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 224px;
+  opacity: .47;
+  background: repeating-linear-gradient(115deg,
+    rgba(255, 255, 255, .2) 0 18px,
+    rgba(118, 151, 246, .13) 18px 42px,
+    rgba(255, 255, 255, .08) 42px 66px);
+  filter: blur(13px);
+  mask-image: linear-gradient(#000 0 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(#000 0 58%, transparent 100%);
+  content: "";
+}
+
+.device-status {
+  display: flex;
+  flex: 0 0 29px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 27px 0;
+  color: #0b172b;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-icons svg {
+  display: block;
+  width: auto;
+  height: 11px;
+}
+
+.battery {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.battery-body {
+  position: relative;
+  width: 22px;
+  height: 11px;
+  padding: 2px;
+  border: 1.2px solid rgba(11, 23, 43, .86);
+  border-radius: 3px;
+}
+
+.battery-body::after {
+  position: absolute;
+  top: 3px;
+  right: -3px;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 1px 1px 0;
+  background: rgba(11, 23, 43, .7);
+  content: "";
+}
+
+.battery-fill {
+  display: block;
+  width: 84%;
+  height: 100%;
+  border-radius: 1px;
+  background: #0b172b;
+}
+
+.navbar {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  flex: 0 0 64px;
+  grid-template-columns: 42px 1fr 74px;
+  align-items: center;
+  padding: 8px 20px 0;
+}
+
+.brand-chip {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-radius: 12px;
+  color: var(--blue-deep);
+  background: rgba(255, 255, 255, .58);
+  box-shadow: 0 5px 16px rgba(84, 112, 180, .11);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.brand-chip svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-copy {
+  min-width: 0;
+  text-align: center;
+}
+
+.nav-copy h1 {
+  margin: 0;
+  color: #0c1b35;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: .2px;
+  line-height: 1.25;
+}
+
+.nav-copy p {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: #586b8c;
+  font-size: 9.5px;
+  font-weight: 550;
+  letter-spacing: .2px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-capsule {
+  display: flex;
+  width: 74px;
+  height: 30px;
+  align-items: center;
+  justify-self: end;
+  justify-content: space-evenly;
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, .86);
+  border-radius: 999px;
+  color: #0f1b2e;
+  background: rgba(255, 255, 255, .7);
+  box-shadow: 0 4px 12px rgba(63, 91, 149, .1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.capsule-dots {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.capsule-ring {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border: 1.7px solid currentColor;
+  border-radius: 50%;
+}
+
+.capsule-ring::after {
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  background: currentColor;
+  content: "";
+}
+
+.capture-main {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 0;
+  padding: 4px 0 0;
+  overflow: hidden;
+}
+
+.camera-card {
+  position: relative;
+  min-height: 248px;
+  margin: 0 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 30px;
+  background: #111722;
+  box-shadow:
+    0 18px 38px rgba(31, 45, 78, .22),
+    inset 0 0 0 1px rgba(255, 255, 255, .07);
+  transition: box-shadow .25s ease;
+}
+
+.camera-card.is-recording {
+  box-shadow:
+    0 18px 40px rgba(74, 26, 24, .26),
+    0 0 0 2px rgba(225, 71, 55, .38),
+    inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+
+.camera-video {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  background: #0d121a;
+  transform: scaleX(1);
+  transition: opacity .35s ease;
+}
+
+.camera-card.is-live .camera-video {
+  opacity: 1;
+}
+
+.camera-poster {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  padding: 30px;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+  background:
+    radial-gradient(65% 55% at 62% 28%, rgba(99, 143, 213, .46), transparent 62%),
+    radial-gradient(40% 40% at 15% 84%, rgba(67, 102, 190, .24), transparent 72%),
+    linear-gradient(155deg, #26344c 0%, #151d2b 52%, #0a0e15 100%);
+  transition: opacity .35s ease;
+}
+
+.camera-card.is-live .camera-poster {
+  opacity: 0;
+}
+
+.camera-poster::before {
+  position: absolute;
+  top: 18%;
+  left: 12%;
+  width: 250px;
+  height: 250px;
+  border: 1px solid rgba(255, 255, 255, .06);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 34px rgba(255, 255, 255, .018),
+    0 0 0 74px rgba(255, 255, 255, .012);
+  content: "";
+}
+
+.camera-poster::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 220px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .26));
+  content: "";
+}
+
+.poster-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 24px;
+  color: #e6efff;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .06));
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.poster-icon::after {
+  position: absolute;
+  inset: -9px;
+  z-index: -1;
+  border: 1px solid rgba(145, 187, 255, .12);
+  border-radius: 30px;
+  content: "";
+}
+
+.poster-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.camera-poster h2 {
+  position: relative;
+  z-index: 1;
+  margin: 18px 0 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: .2px;
+}
+
+.camera-poster p {
+  position: relative;
+  z-index: 1;
+  margin: 6px 0 0;
+  color: rgba(227, 237, 255, .57);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.camera-shade {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(3, 9, 17, .35), transparent 24%, transparent 70%, rgba(4, 10, 19, .2)),
+    linear-gradient(90deg, rgba(2, 7, 14, .1), transparent 18%, transparent 82%, rgba(2, 7, 14, .1));
+}
+
+.camera-hud {
+  position: absolute;
+  z-index: 4;
+  top: 13px;
+  right: 13px;
+  left: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.live-badge {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, .8);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .25px;
+  background: rgba(10, 20, 35, .4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.live-badge .status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8794a8;
+}
+
+.live-badge.is-live {
+  color: rgba(226, 255, 244, .92);
+}
+
+.live-badge.is-live .status-dot {
+  background: #6ee0b1;
+  box-shadow: 0 0 0 3px rgba(84, 219, 161, .12);
+}
+
+.live-badge.is-recording {
+  border-color: rgba(255, 255, 255, .18);
+  color: #fff;
+  background: rgba(174, 44, 34, .8);
+}
+
+.live-badge.is-recording .status-dot {
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .14);
+  animation: livePulse 1.3s ease-in-out infinite;
+}
+
+.record-time {
+  min-width: 35px;
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+
+.frame-corners {
+  position: absolute;
+  z-index: 3;
+  inset: 23% 8%;
+  border-radius: 22px;
+  pointer-events: none;
+  opacity: .48;
+}
+
+.frame-corners span {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-color: rgba(255, 255, 255, .72);
+  border-style: solid;
+}
+
+.frame-corners span:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+  border-radius: 6px 0 0;
+}
+
+.frame-corners span:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+  border-radius: 0 6px 0 0;
+}
+
+.frame-corners span:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 6px;
+}
+
+.frame-corners span:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 1px 1px 0;
+  border-radius: 0 0 6px;
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  padding: 0 16px calc(8px + env(safe-area-inset-bottom));
+  border-radius: 29px 29px 0 0;
+  background: rgba(255, 255, 255, .97);
+  box-shadow: 0 -16px 44px rgba(46, 69, 117, .07), inset 0 1px 0 rgba(255, 255, 255, .94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 13px;
+}
+
+.sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sheet-title h2 {
+  margin: 0;
+  color: #17233a;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.item-count {
+  display: inline-flex;
+  height: 17px;
+  align-items: center;
+  padding: 0 5px;
+  border: 1px solid rgba(78, 121, 246, .13);
+  border-radius: 5px;
+  color: #5b7bd2;
+  font-size: 7.5px;
+  font-weight: 600;
+  background: #f0f4ff;
+}
+
+.continuous-tag {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid #e6ebf4;
+  border-radius: 9px;
+  color: #697890;
+  font-size: 9px;
+  font-weight: 600;
+  background: #f8fafd;
+}
+
+.continuous-tag svg {
+  width: 13px;
+  height: 13px;
+  color: #5e7cbc;
+}
+
+.check-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 7px;
+  margin-top: 10px;
+}
+
+.check-item {
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid rgba(37, 58, 97, .035);
+  border-radius: 12px;
+  background: #f6f8fc;
+}
+
+.check-item .idx {
+  display: grid;
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border: 1px solid #e0e6f0;
+  border-radius: 50%;
+  color: #7e8da5;
+  font-size: 8.5px;
+  font-weight: 700;
+  background: #fff;
+}
+
+.check-item .txt {
+  flex: 1;
+  min-width: 0;
+  color: #526078;
+  font-size: 11.2px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.check-item .txt small {
+  display: block;
+  margin-top: 1px;
+  color: #8995a8;
+  font-size: 8.5px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.record-area {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 7px 0 2px;
+}
+
+.record-button {
+  position: relative;
+  display: flex;
+  width: 82px;
+  align-items: center;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+}
+
+.record-button:disabled {
+  cursor: wait;
+}
+
+.record-ring {
+  position: relative;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 1px solid #e1e6ef;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 7px 19px rgba(58, 79, 121, .13);
+  transition: transform .16s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.record-ring::after {
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(235, 78, 62, .13);
+  border-radius: 50%;
+  content: "";
+  opacity: 0;
+  transform: scale(.88);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.record-core {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f46d5b, #dc4433);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, .28),
+    inset 0 -3px 7px rgba(133, 31, 23, .2),
+    0 3px 8px rgba(200, 57, 43, .2);
+  transition: .22s cubic-bezier(.2, .8, .2, 1);
+}
+
+.record-button:hover .record-ring {
+  transform: scale(1.025);
+  box-shadow: 0 9px 22px rgba(58, 79, 121, .17);
+}
+
+.record-button:active .record-ring {
+  transform: scale(.94);
+}
+
+.record-button.is-recording .record-ring {
+  border-color: rgba(226, 70, 53, .35);
+  box-shadow: 0 8px 22px rgba(184, 57, 43, .18);
+}
+
+.record-button.is-recording .record-ring::after {
+  opacity: 1;
+  transform: scale(1);
+  animation: recordHalo 1.8s ease-in-out infinite;
+}
+
+.record-button.is-recording .record-core {
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  background: #df4938;
+  box-shadow: none;
+}
+
+.record-label {
+  margin-top: 2px;
+  color: #7d899b;
+  font-size: 9.5px;
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.record-button.is-recording .record-label {
+  color: #c84b3e;
+  font-weight: 650;
+}
+
+.record-button.is-starting .record-core {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid rgba(229, 73, 57, .2);
+  border-top-color: #e34d3c;
+  animation: spin 1s linear infinite;
+  box-shadow: none;
+}
+
+.toast {
+  position: absolute;
+  z-index: 90;
+  bottom: calc(344px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  max-width: calc(100% - 46px);
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 11px;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 550;
+  line-height: 1.4;
+  background: rgba(16, 27, 47, .91);
+  box-shadow: 0 12px 30px rgba(8, 16, 30, .25);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity .2s ease, transform .2s ease;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast svg {
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  color: #8fd8bd;
+}
+
+.toast.warn svg {
+  color: #ffc075;
+}
+
+.overlay {
+  position: absolute;
+  z-index: 50;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  transition: opacity .24s ease;
+}
+
+.overlay.visible {
+  opacity: 1;
+}
+
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 18, 35, .5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.done-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 92%;
+  padding: 0 18px calc(17px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border-radius: 30px 30px 0 0;
+  background: #f8f9fd;
+  box-shadow: 0 -20px 60px rgba(9, 19, 38, .24);
+  transform: translateY(28px);
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+  scrollbar-width: none;
+}
+
+.done-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+.overlay.visible .done-sheet {
+  transform: translateY(0);
+}
+
+.drag-handle {
+  width: 38px;
+  height: 5px;
+  margin: 9px auto 11px;
+  border-radius: 99px;
+  background: #dfe4ee;
+}
+
+.done-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.done-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.done-check {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #d1ecdf;
+  border-radius: 13px;
+  color: var(--green);
+  background: #ebf8f2;
+}
+
+.done-check svg {
+  width: 18px;
+  height: 18px;
+}
+
+.done-heading span {
+  display: block;
+  margin-bottom: 2px;
+  color: #7b8aa1;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: .4px;
+}
+
+.done-heading h2 {
+  margin: 0;
+  color: #17243d;
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.icon-button {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e1e6ef;
+  border-radius: 10px;
+  color: #7b879a;
+  cursor: pointer;
+  background: #fff;
+}
+
+.icon-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.playback-wrap {
+  position: relative;
+  height: 256px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 40%, #273449, #0e141e 72%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+
+.playback-wrap video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.playback-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 7px;
+  color: rgba(255, 255, 255, .9);
+  font-size: 8.5px;
+  font-weight: 600;
+  pointer-events: none;
+  background: rgba(8, 17, 31, .52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.playback-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+.done-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+  padding: 10px 0;
+  border: 1px solid #e8ecf3;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.done-stat {
+  position: relative;
+  text-align: center;
+}
+
+.done-stat + .done-stat::before {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 1px;
+  background: #edf0f5;
+  content: "";
+}
+
+.done-stat span {
+  display: block;
+  color: #96a1b2;
+  font-size: 8px;
+}
+
+.done-stat strong {
+  display: block;
+  margin-top: 2px;
+  color: #45556f;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.done-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.secondary-button,
+.primary-button {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.secondary-button {
+  flex: 0 0 116px;
+  color: #66748a;
+  background: #edf1f7;
+}
+
+.primary-button {
+  flex: 1;
+  color: #fff;
+  background: linear-gradient(135deg, #7194ff, #456fec 62%, #365fdf);
+  box-shadow: 0 9px 20px rgba(51, 90, 211, .24), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+
+.primary-button.submitted {
+  color: #16845d;
+  background: #e7f7ef;
+  box-shadow: none;
+}
+
+.primary-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.8); }
+}
+
+@keyframes recordHalo {
+  0%, 100% { opacity: .42; transform: scale(.94); }
+  50% { opacity: .92; transform: scale(1.04); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 560px), (max-height: 780px) {
+  body {
+    padding: 0;
+    background: #e8eef9;
+  }
+
+  .app {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .device-status {
+    display: none;
+  }
+
+  .navbar {
+    flex-basis: 58px;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+
+  .capture-main {
+    padding-top: 2px;
+  }
+}
+
+@media (max-height: 760px) {
+  .navbar {
+    flex-basis: 54px;
+  }
+
+  .camera-card {
+    min-height: 220px;
+  }
+
+  .sheet-head {
+    padding-top: 10px;
+  }
+
+  .check-list {
+    gap: 5px 7px;
+    margin-top: 8px;
+  }
+
+  .check-item {
+    min-height: 38px;
+  }
+
+  .check-item .txt {
+    font-size: 10.6px;
+  }
+
+  .record-ring {
+    width: 52px;
+    height: 52px;
+  }
+
+  .record-core {
+    width: 32px;
+    height: 32px;
+  }
+
+  .record-area {
+    padding-top: 4px;
+  }
+}
+
+@media (max-height: 680px) {
+  .item-count,
+  .record-label {
+    display: none;
+  }
+
+  .check-item {
+    min-height: 34px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  .check-item .txt {
+    font-size: 10px;
+  }
+
+  .check-item .idx {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+    font-size: 8px;
+  }
+
+  .camera-poster h2 {
+    margin-top: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.8 19.6 6v5.7c0 4.3-3 8.2-7.6 9.5-4.6-1.3-7.6-5.2-7.6-9.5V6L12 2.8Z"/>
+        <path d="m8.8 12 2.1 2.1 4.5-4.7"/>
+      </symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.8 7.5h2.5l1.4-2h6.6l1.4 2h2.5a1.8 1.8 0 0 1 1.8 1.8v8.1a1.8 1.8 0 0 1-1.8 1.8H4.8a1.8 1.8 0 0 1-1.8-1.8V9.3a1.8 1.8 0 0 1 1.8-1.8Z"/>
+        <circle cx="12" cy="13" r="3.6"/>
+      </symbol>
+      <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5.5" width="13" height="13" rx="2.5"/>
+        <path d="m16 10 4.3-2.2c.5-.2.9.1.9.6v7.2c0 .5-.4.8-.9.6L16 14"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 12.4 4.4 4.3L19 6.9"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.3 4.1 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.1a2 2 0 0 0-3.4 0Z"/>
+        <path d="M12 9v4.3"/><path d="M12 16.7h.01"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+    <div class="device-status" aria-hidden="true">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 18 14" fill="currentColor"><rect y="9" width="3" height="5" rx="1"/><rect x="5" y="6.5" width="3" height="7.5" rx="1"/><rect x="10" y="3.5" width="3" height="10.5" rx="1"/><rect x="15" y=".5" width="3" height="13.5" rx="1"/></svg>
+        <svg viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.3 4.1a10.4 10.4 0 0 1 13.4 0"/><path d="M4 6.8a6.7 6.7 0 0 1 8 0"/><path d="M6.5 9.2a3.2 3.2 0 0 1 3 0"/></svg>
+        <div class="battery"><span>87</span><span class="battery-body"><i class="battery-fill"></i></span></div>
+      </div>
+    </div>
+
+    <header class="navbar">
+      <div class="brand-chip" aria-hidden="true"><svg><use href="#i-shield"/></svg></div>
+      <div class="nav-copy">
+        <h1>安全查验</h1>
+        <p>贵AT1659 · 发车前检查</p>
+      </div>
+      <div class="mini-capsule" aria-label="小程序菜单示意" aria-hidden="true">
+        <span class="capsule-dots">•••</span>
+        <span class="capsule-ring"></span>
+      </div>
+    </header>
+
+    <main class="capture-main">
+      <section class="camera-card" id="cameraCard" aria-label="实时视频画面">
+        <video class="camera-video" id="cameraVideo" playsinline muted preload="metadata" poster="车况视频-poster.jpg"></video>
+
+        <div class="camera-poster" id="cameraPoster">
+          <div class="poster-icon"><svg aria-hidden="true"><use href="#i-camera"/></svg></div>
+          <h2 id="posterTitle">等待实时画面</h2>
+          <p id="posterText">点击开始录制，播放车况实拍视频</p>
+        </div>
+
+        <div class="camera-shade"></div>
+
+        <div class="camera-hud">
+          <div class="live-badge" id="liveBadge">
+            <i class="status-dot"></i>
+            <span id="liveText">拍摄未开始</span>
+            <span class="record-time" id="recordTime" hidden>00:00</span>
+          </div>
+        </div>
+
+        <div class="frame-corners" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <section class="sheet" aria-labelledby="shotListTitle">
+        <div class="sheet-head">
+          <div class="sheet-title">
+            <h2 id="shotListTitle">需拍摄内容</h2>
+            <span class="item-count">8 项</span>
+          </div>
+          <span class="continuous-tag">
+            <svg aria-hidden="true"><use href="#i-video"/></svg>
+            连续录制
+          </span>
+        </div>
+
+        <div class="check-list" id="checkList" aria-label="本段视频需展示的八项内容"></div>
+
+        <div class="record-area">
+          <button class="record-button" id="recordBtn" type="button" aria-label="开始连续录制">
+            <span class="record-ring"><i class="record-core"></i></span>
+            <span class="record-label" id="recordLabel">开始录制</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <svg><use href="#i-check"/></svg>
+      <span id="toastText"></span>
+    </div>
+
+    <div class="overlay" id="doneOverlay" hidden aria-hidden="true">
+      <div class="overlay-backdrop"></div>
+      <section class="done-sheet" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+        <div class="drag-handle"></div>
+        <div class="done-head">
+          <div class="done-heading">
+            <span class="done-check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+            <div>
+              <span>连续影像记录</span>
+              <h2 id="doneTitle">录制完成</h2>
+            </div>
+          </div>
+          <button class="icon-button" id="closeDoneBtn" type="button" aria-label="关闭">
+            <svg><use href="#i-close"/></svg>
+          </button>
+        </div>
+
+        <div class="playback-wrap">
+          <video id="playbackVideo" controls playsinline muted preload="metadata" poster="车况视频-poster.jpg"></video>
+          <span class="playback-badge">
+            <svg aria-hidden="true"><use href="#i-video"/></svg>
+            1 段连续视频
+          </span>
+        </div>
+
+        <div class="done-meta">
+          <div class="done-stat"><span>录制时长</span><strong id="doneDuration">00:00</strong></div>
+          <div class="done-stat"><span>视频段数</span><strong>1 段</strong></div>
+          <div class="done-stat"><span>全程提示</span><strong>8 项</strong></div>
+        </div>
+
+        <div class="done-actions">
+          <button class="secondary-button" id="retakeBtn" type="button">重新录制</button>
+          <button class="primary-button" id="submitBtn" type="button">
+            <svg><use href="#i-check"/></svg>
+            <span id="submitLabel">提交查验</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  "use strict";
+
+  const CONTENT_ITEMS = [
+    { label: "车辆外观及号牌" },
+    { label: "安全带" },
+    { label: "车顶应急逃生出口", sublabel: "是否能打开" },
+    { label: "应急逃生车窗", sublabel: "是否能打开" },
+    { label: "前后门应急制动装置" },
+    { label: "灭火器，有效期" },
+    { label: "应急破窗锤" },
+    { label: "轮胎花纹" }
+  ];
+
+  const VIDEO_URL = "车况视频.mp4";
+  const pageParams = new URLSearchParams(location.search);
+  const plateNo = (pageParams.get("plate") || "贵AT1659").trim();
+
+  const navSubtitle = document.querySelector(".nav-copy p");
+  if (navSubtitle) {
+    navSubtitle.textContent = `${plateNo} · 发车前检查`;
+  }
+
+  const state = {
+    live: false,
+    recording: false,
+    starting: false,
+    processing: false,
+    submitted: false,
+    elapsedMs: 0,
+    timerId: null
+  };
+
+  const $ = (selector) => document.querySelector(selector);
+
+  const els = {
+    app: $("#app"),
+    cameraCard: $("#cameraCard"),
+    cameraVideo: $("#cameraVideo"),
+    cameraPoster: $("#cameraPoster"),
+    posterTitle: $("#posterTitle"),
+    posterText: $("#posterText"),
+    liveBadge: $("#liveBadge"),
+    liveText: $("#liveText"),
+    recordTime: $("#recordTime"),
+    checkList: $("#checkList"),
+    recordBtn: $("#recordBtn"),
+    recordLabel: $("#recordLabel"),
+    toast: $("#toast"),
+    toastText: $("#toastText"),
+    doneOverlay: $("#doneOverlay"),
+    playbackVideo: $("#playbackVideo"),
+    doneDuration: $("#doneDuration"),
+    closeDoneBtn: $("#closeDoneBtn"),
+    retakeBtn: $("#retakeBtn"),
+    submitBtn: $("#submitBtn"),
+    submitLabel: $("#submitLabel")
+  };
+
+  const pad = (number) => String(number).padStart(2, "0");
+
+  function formatDuration(milliseconds) {
+    const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${pad(minutes)}:${pad(seconds)}`;
+  }
+
+  function showToast(message, type = "") {
+    window.clearTimeout(showToast.timer);
+    els.toastText.textContent = message;
+    els.toast.classList.toggle("warn", type === "warn");
+    const use = els.toast.querySelector("use");
+    if (use) use.setAttribute("href", type === "warn" ? "#i-alert" : "#i-check");
+    els.toast.classList.add("show");
+    showToast.timer = window.setTimeout(() => {
+      els.toast.classList.remove("show");
+    }, 2600);
+  }
+
+  function renderChecklist() {
+    els.checkList.innerHTML = CONTENT_ITEMS.map(
+      (item, index) => `
+        <div class="check-item">
+          <span class="idx">${pad(index + 1)}</span>
+          <span class="txt">${item.label}${item.sublabel ? `<small>${item.sublabel}</small>` : ""}</span>
+        </div>
+      `
+    ).join("");
+  }
+
+  function updateUi() {
+    const isStarting = state.starting || state.processing;
+    els.liveBadge.classList.toggle("is-live", state.live && !state.recording);
+    els.liveBadge.classList.toggle("is-recording", state.recording);
+    els.recordTime.hidden = !state.recording;
+    els.recordBtn.disabled = isStarting;
+    els.recordBtn.classList.toggle("is-recording", state.recording);
+    els.recordBtn.classList.toggle("is-starting", isStarting);
+    els.cameraCard.classList.toggle("is-live", state.live);
+    els.cameraCard.classList.toggle("is-recording", state.recording);
+
+    if (state.processing) {
+      els.liveText.textContent = "保存中";
+      els.recordLabel.textContent = "保存中…";
+      els.recordBtn.setAttribute("aria-label", "正在保存视频");
+    } else if (state.recording) {
+      els.liveText.textContent = "REC";
+      els.recordLabel.textContent = "结束录制";
+      els.recordBtn.setAttribute("aria-label", "结束连续录制");
+    } else if (state.starting) {
+      els.liveText.textContent = "准备中";
+      els.recordLabel.textContent = "正在准备…";
+      els.recordBtn.setAttribute("aria-label", "正在准备拍摄");
+    } else if (state.live) {
+      els.liveText.textContent = "实时画面";
+      els.recordLabel.textContent = "重新录制";
+      els.recordBtn.setAttribute("aria-label", "重新开始连续录制");
+    } else {
+      els.liveText.textContent = "拍摄未开始";
+      els.recordLabel.textContent = "开始录制";
+      els.recordBtn.setAttribute("aria-label", "开始连续录制");
+    }
+
+    els.posterTitle.textContent = "等待实时画面";
+    els.posterText.textContent = "点击开始录制，播放车况实拍视频";
+  }
+
+  function updateRecordingTime() {
+    const current = Number.isFinite(els.cameraVideo.currentTime)
+      ? els.cameraVideo.currentTime
+      : 0;
+    state.elapsedMs = current * 1000;
+    els.recordTime.textContent = formatDuration(state.elapsedMs);
+  }
+
+  function startTimer() {
+    window.clearInterval(state.timerId);
+    updateRecordingTime();
+    state.timerId = window.setInterval(updateRecordingTime, 250);
+  }
+
+  function stopTimer() {
+    window.clearInterval(state.timerId);
+    state.timerId = null;
+    updateRecordingTime();
+  }
+
+  function attachVideoSource() {
+    if (!els.cameraVideo.getAttribute("src")) {
+      els.cameraVideo.src = VIDEO_URL;
+      els.cameraVideo.load();
+    }
+  }
+
+  async function startCapturePlayback() {
+    attachVideoSource();
+    state.live = true;
+    updateUi();
+
+    if (els.cameraVideo.readyState > 0) {
+      els.cameraVideo.currentTime = 0;
+    }
+    els.cameraVideo.muted = true;
+
+    try {
+      await els.cameraVideo.play();
+    } catch (error) {
+      state.live = false;
+      updateUi();
+      throw error;
+    }
+  }
+
+  function startVideoRecording() {
+    state.recording = true;
+    state.processing = false;
+    state.elapsedMs = 0;
+    els.recordTime.textContent = "00:00";
+    updateUi();
+    startTimer();
+
+    if (navigator.vibrate) navigator.vibrate([12, 24, 16]);
+  }
+
+  async function beginRecording() {
+    if (state.starting || state.processing || state.recording) return;
+
+    state.starting = true;
+    state.submitted = false;
+    updateUi();
+
+    try {
+      await startCapturePlayback();
+      state.starting = false;
+      startVideoRecording();
+    } catch (error) {
+      state.starting = false;
+      updateUi();
+      showToast("车况视频加载失败，请检查网络后重试", "warn");
+    }
+  }
+
+  function stopRecording(interrupted = false) {
+    if (!state.recording) return;
+
+    state.recording = false;
+    state.processing = true;
+    stopTimer();
+    els.cameraVideo.pause();
+    updateUi();
+
+    if (!interrupted) {
+      if (navigator.vibrate) navigator.vibrate(18);
+    }
+
+    window.setTimeout(() => {
+      state.processing = false;
+      openDoneOverlay();
+      updateUi();
+    }, 480);
+  }
+
+  function closeDoneOverlay() {
+    els.playbackVideo.pause();
+    els.doneOverlay.classList.remove("visible");
+    els.doneOverlay.setAttribute("aria-hidden", "true");
+    window.setTimeout(() => {
+      if (!els.doneOverlay.classList.contains("visible")) {
+        els.doneOverlay.hidden = true;
+      }
+    }, 280);
+  }
+
+  function openDoneOverlay() {
+    const recordedMs = state.elapsedMs || (els.cameraVideo.duration || 0) * 1000;
+    els.playbackVideo.src = VIDEO_URL;
+    els.playbackVideo.load();
+    els.doneDuration.textContent = formatDuration(Math.max(0, recordedMs));
+    state.submitted = false;
+    els.submitBtn.disabled = false;
+    els.submitBtn.classList.remove("submitted");
+    els.submitLabel.textContent = "提交查验";
+    els.doneOverlay.hidden = false;
+    els.doneOverlay.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => {
+      els.doneOverlay.classList.add("visible");
+    });
+  }
+
+  function handleRecordButton() {
+    if (state.recording) {
+      stopRecording();
+    } else {
+      beginRecording();
+    }
+  }
+
+  function resetToIdle(immediate = false) {
+    closeDoneOverlay();
+    state.submitted = false;
+    state.processing = false;
+    state.recording = false;
+    state.starting = false;
+    state.elapsedMs = 0;
+    els.recordTime.textContent = "00:00";
+    els.recordTime.hidden = true;
+    els.playbackVideo.pause();
+    els.playbackVideo.removeAttribute("src");
+    els.playbackVideo.load();
+    els.cameraVideo.pause();
+    els.cameraVideo.removeAttribute("src");
+    els.cameraVideo.load();
+    state.live = false;
+    updateUi();
+    if (!immediate) {
+      showToast("已准备好重新录制");
+    }
+  }
+
+  function retakeRecording() {
+    closeDoneOverlay();
+    state.submitted = false;
+    state.elapsedMs = 0;
+    els.playbackVideo.pause();
+    els.playbackVideo.removeAttribute("src");
+    els.playbackVideo.load();
+    els.cameraVideo.pause();
+    updateUi();
+    window.setTimeout(() => {
+      beginRecording();
+    }, 280);
+  }
+
+  function submitRecording() {
+    if (state.submitted) return;
+    state.submitted = true;
+    els.submitBtn.disabled = true;
+    els.submitBtn.classList.add("submitted");
+    els.submitLabel.textContent = "已提交";
+    if (navigator.vibrate) navigator.vibrate([10, 26, 14]);
+    showToast("车况视频已提交查验");
+  }
+
+  function bindEvents() {
+    els.recordBtn.addEventListener("click", handleRecordButton);
+    els.closeDoneBtn.addEventListener("click", closeDoneOverlay);
+    els.retakeBtn.addEventListener("click", retakeRecording);
+    els.submitBtn.addEventListener("click", submitRecording);
+    els.cameraVideo.addEventListener("ended", () => stopRecording(true));
+
+    window.addEventListener("pagehide", () => {
+      stopTimer();
+      els.cameraVideo.pause();
+      els.playbackVideo.pause();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !els.doneOverlay.hidden) {
+        closeDoneOverlay();
+      }
+    });
+  }
+
+  renderChecklist();
+  bindEvents();
+  updateUi();
+
+  window.vehicleVideoDemo = {
+    items: CONTENT_ITEMS,
+    state,
+    beginRecording,
+    stopRecording,
+    resetToIdle
+  };
+})();
+
+  </script>
+</body>
+</html>
