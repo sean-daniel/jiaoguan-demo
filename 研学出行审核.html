@@ -625,7 +625,95 @@ html,body{background:#f0f2f5!important}
   min-width: 82px;
 }
 
-body.rvx-preview-open {
+.rvx-doc-image-card .av-doc-card__img {
+  overflow: hidden;
+}
+
+.rvx-doc-image-card .av-doc-card__img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rvx-doc-image-card .av-doc-card__img:hover,
+.rvx-doc-image-card .av-doc-card__img:focus-visible {
+  border-color: #2c5bff;
+  outline: none;
+}
+
+.rvx-doc-viewer {
+  position: fixed;
+  z-index: 4000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(13, 20, 35, 0.72);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.rvx-doc-viewer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.rvx-doc-viewer__dialog {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  max-height: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rvx-doc-viewer__img {
+  display: block;
+  max-width: min(92vw, 720px);
+  max-height: calc(100vh - 112px);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
+}
+
+.rvx-doc-viewer__caption {
+  margin-top: 12px;
+  color: #e8ecf5;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.rvx-doc-viewer__close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: #303133;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.rvx-doc-viewer__close:hover {
+  background: #fff;
+  color: #2c5bff;
+}
+
+body.rvx-preview-open,
+body.rvx-doc-viewer-open {
   overflow: hidden;
 }
 
@@ -655,6 +743,15 @@ body.rvx-preview-open {
 
   .rvx-preview-body {
     padding: 16px;
+  }
+
+  .rvx-doc-viewer {
+    padding: 18px;
+  }
+
+  .rvx-doc-viewer__close {
+    top: 8px;
+    right: 8px;
   }
 }
 </style>
@@ -4498,6 +4595,126 @@ body.rvx-preview-open {
       return null;
     }
 
+    function makeDocFromImage(src, labelText) {
+      var card = document.createElement("div");
+      card.className = "av-doc-card rvx-doc-image-card";
+      card.setAttribute("data-v-c8000a27", "");
+
+      var imageWrap = document.createElement("div");
+      imageWrap.className = "el-image av-doc-card__img";
+      imageWrap.setAttribute("data-v-c8000a27", "");
+      imageWrap.setAttribute("role", "button");
+      imageWrap.setAttribute("tabindex", "0");
+      imageWrap.setAttribute("aria-label", "预览" + labelText);
+      imageWrap.setAttribute("data-rvx-doc-image", src);
+      imageWrap.setAttribute("data-rvx-doc-label", labelText);
+
+      var image = document.createElement("img");
+      image.className = "el-image__inner el-image__preview";
+      image.src = src;
+      image.alt = labelText;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.style.objectFit = "cover";
+      image.style.objectPosition = "top center";
+      imageWrap.appendChild(image);
+
+      var label = document.createElement("div");
+      label.className = "av-doc-card__label";
+      label.setAttribute("data-v-c8000a27", "");
+      label.textContent = labelText;
+
+      card.appendChild(imageWrap);
+      card.appendChild(label);
+      return card;
+    }
+
+    var docImageViewer = null;
+    var docImageViewerLastFocus = null;
+
+    function closeDocImageViewer() {
+      if (!docImageViewer) return;
+      docImageViewer.classList.remove("is-open");
+      docImageViewer.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("rvx-doc-viewer-open");
+      if (docImageViewerLastFocus && typeof docImageViewerLastFocus.focus === "function") {
+        docImageViewerLastFocus.focus();
+      }
+      docImageViewerLastFocus = null;
+    }
+
+    function buildDocImageViewer() {
+      var viewer = document.createElement("div");
+      viewer.className = "rvx-doc-viewer";
+      viewer.setAttribute("data-rvx-doc-viewer", "");
+      viewer.setAttribute("aria-hidden", "true");
+      viewer.innerHTML =
+        '<div class="rvx-doc-viewer__dialog" role="dialog" aria-modal="true" aria-labelledby="rvx-doc-viewer-caption">' +
+          '<button type="button" class="rvx-doc-viewer__close" data-rvx-doc-viewer-close aria-label="关闭预览">×</button>' +
+          '<img class="rvx-doc-viewer__img" data-rvx-doc-viewer-image alt="">' +
+          '<div class="rvx-doc-viewer__caption" id="rvx-doc-viewer-caption" data-rvx-doc-viewer-caption></div>' +
+        '</div>';
+
+      document.body.appendChild(viewer);
+
+      viewer.addEventListener("click", function (event) {
+        if (event.target === viewer) closeDocImageViewer();
+      });
+
+      viewer.querySelector("[data-rvx-doc-viewer-close]").addEventListener("click", closeDocImageViewer);
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && viewer.classList.contains("is-open")) {
+          closeDocImageViewer();
+        }
+      });
+
+      return viewer;
+    }
+
+    function openDocImageViewer(src, labelText) {
+      if (!docImageViewer) {
+        docImageViewer = buildDocImageViewer();
+      }
+
+      docImageViewerLastFocus = document.activeElement;
+
+      var image = docImageViewer.querySelector("[data-rvx-doc-viewer-image]");
+      var caption = docImageViewer.querySelector("[data-rvx-doc-viewer-caption]");
+      image.src = src;
+      image.alt = labelText + " 预览";
+      caption.textContent = labelText;
+
+      docImageViewer.classList.add("is-open");
+      docImageViewer.setAttribute("aria-hidden", "false");
+      document.body.classList.add("rvx-doc-viewer-open");
+      docImageViewer.querySelector(".rvx-doc-viewer__close").focus();
+    }
+
+    document.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      var trigger = target.closest("[data-rvx-doc-image]");
+      if (!trigger) return;
+      openDocImageViewer(
+        trigger.getAttribute("data-rvx-doc-image"),
+        trigger.getAttribute("data-rvx-doc-label")
+      );
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      var target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      var trigger = target.closest("[data-rvx-doc-image]");
+      if (!trigger) return;
+      event.preventDefault();
+      openDocImageViewer(
+        trigger.getAttribute("data-rvx-doc-image"),
+        trigger.getAttribute("data-rvx-doc-label")
+      );
+    });
+
     function makeReviewCard(titleText) {
       var card = document.createElement("div");
       card.className = "el-card is-always-shadow mb-16 rvx-review-card";
@@ -4801,6 +5018,7 @@ body.rvx-preview-open {
         takeDoc(oldTravelCard, "身份证国徽面", "司机身份证 · 国徽面"),
         takeDoc(oldTravelCard, "驾驶证", "驾驶证"),
         takeDoc(oldTravelCard, "行驶证", "行驶证"),
+        makeDocFromImage("assets/rvx/driver-safety-record.png", "安全驾驶记录"),
         takeDoc(oldTravelCard, "交强险保单", "交强险保单"),
         takeDoc(oldTravelCard, "承运险保单", "承运险保单"),
         takeDoc(oldTravelCard, "商业险保单", "商业险保单")
@@ -4835,7 +5053,7 @@ body.rvx-preview-open {
 
         var content = document.createElement("div");
         content.appendChild(infoGrid);
-        content.appendChild(makeDocTitle("证照与保险", "司机身份证、驾驶证、行驶证及三类保险"));
+        content.appendChild(makeDocTitle("证照与保险", "司机身份证、驾驶证、行驶证、安全驾驶记录及三类保险"));
         content.appendChild(makeDocGrid(docNodes));
         return content;
       }
