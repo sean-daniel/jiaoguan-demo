@@ -927,6 +927,97 @@ html,body{background:#f0f2f5!important}
   color: #d93026;
 }
 
+.rvx-eval-field {
+  position: absolute;
+  right: 16px;
+  left: 16px;
+  box-sizing: border-box;
+}
+
+.rvx-eval-field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.rvx-eval-field__name {
+  min-width: 0;
+  color: #606a7b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.rvx-eval-field.has-value .rvx-eval-field__name {
+  color: #c9362c;
+}
+
+.rvx-eval-field.has-value .rvx-eval-field__name::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #f56c6c;
+  vertical-align: 1px;
+  content: "";
+}
+
+.rvx-eval-field__clear {
+  display: none;
+  flex-shrink: 0;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #a2a9b5;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.rvx-eval-field__clear:hover {
+  color: #d93026;
+}
+
+.rvx-eval-field.has-value .rvx-eval-field__clear {
+  display: inline-block;
+}
+
+.rvx-eval-field__input {
+  display: block;
+  width: 100%;
+  height: 88px;
+  padding: 9px 10px;
+  border: 1px dashed #c6ccd6;
+  border-radius: 6px;
+  background: #fafbfc;
+  color: #303133;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  outline: none;
+  resize: none;
+  box-sizing: border-box;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.rvx-eval-field__input::placeholder {
+  color: #b0b6c1;
+}
+
+.rvx-eval-field__input:hover {
+  border-color: #aab3c2;
+}
+
+.rvx-eval-field__input:focus {
+  border-color: #8fa9dc;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(44, 91, 255, 0.06);
+}
+
 .rvx-eval-sidebar__foot {
   margin-top: 14px;
   padding-top: 12px;
@@ -1469,10 +1560,12 @@ body.rvx-doc-viewer-open {
     max-height: none;
     flex-basis: auto;
     align-self: stretch;
+    order: -1;
     overflow-y: visible;
   }
 
-  .rvx-eval-sidebar__list > .rvx-eval-note {
+  .rvx-eval-sidebar__list > .rvx-eval-note,
+  .rvx-eval-sidebar__list > .rvx-eval-field {
     position: static;
     right: auto;
     left: auto;
@@ -5957,11 +6050,10 @@ body.rvx-doc-viewer-open {
 
       var evaluations = {};
       var evaluationOrder = [];
-      var evalModal = null;
+      var sidebarRecords = [];
       var approvalModal = null;
       var activeModal = null;
       var lastFocused = null;
-      var currentEval = null;
       var processCard = null;
       var toast = null;
       var toastTimer = null;
@@ -6012,15 +6104,10 @@ body.rvx-doc-viewer-open {
       sidebar.innerHTML =
         '<div class="rvx-eval-sidebar__head">' +
           '<div class="rvx-eval-sidebar__title">审核意见</div>' +
-          '<span class="rvx-eval-sidebar__count" data-eval-count>0 条</span>' +
+          '<span class="rvx-eval-sidebar__count" data-eval-count>0/0 已填写</span>' +
         '</div>' +
-        '<div class="rvx-eval-sidebar__hint">点击模块右侧“审核意见”按钮填写</div>' +
-        '<div class="rvx-eval-sidebar__list" data-eval-list></div>' +
-        '<div class="rvx-eval-sidebar__empty" data-eval-empty>' +
-          '<div class="rvx-eval-sidebar__empty-icon">审</div>' +
-          '<strong>暂无审核意见</strong>' +
-          '<span>填写后会显示在这里，并跟随对应模块滚动</span>' +
-        '</div>';
+        '<div class="rvx-eval-sidebar__hint">在对应模块的虚线框内填写意见，提交审批时自动汇总</div>' +
+        '<div class="rvx-eval-sidebar__list" data-eval-list></div>';
 
       detailContainer.insertBefore(sidebar, leftContainer.nextSibling);
       detailContainer.classList.add("rvx-detail-with-eval");
@@ -6030,7 +6117,6 @@ body.rvx-doc-viewer-open {
 
       var sidebarList = sidebar.querySelector("[data-eval-list]");
       var sidebarCount = sidebar.querySelector("[data-eval-count]");
-      var sidebarEmpty = sidebar.querySelector("[data-eval-empty]");
 
       if (window.ResizeObserver) {
         new ResizeObserver(function () {
@@ -6040,26 +6126,6 @@ body.rvx-doc-viewer-open {
 
       window.addEventListener("scroll", layoutNotes, { passive: true });
       window.addEventListener("resize", layoutNotes);
-
-      function markRecord(record) {
-        if (!record) return;
-        record.card.classList.add("rvx-eval-card--flagged");
-        record.button.classList.add("is-done");
-        var label = record.button.querySelector("[data-rvx-eval-trigger-label]");
-        if (label) label.textContent = "已填写";
-        record.button.setAttribute("aria-label", "修改对" + record.module + "的审核意见");
-      }
-
-      function unmarkRecord(record) {
-        if (!record) return;
-        record.card.classList.remove("rvx-eval-card--flagged");
-        record.card.classList.remove("rvx-eval-card--flash");
-        record.button.classList.remove("is-done");
-        var label = record.button.querySelector("[data-rvx-eval-trigger-label]");
-        if (label) label.textContent = "审核意见";
-        record.button.setAttribute("aria-label", "填写" + record.module + "审核意见");
-        record.note = null;
-      }
 
       function locateRecord(record) {
         if (!record || !record.card) return;
@@ -6072,60 +6138,69 @@ body.rvx-doc-viewer-open {
         }, 1300);
       }
 
-      function renderSidebar() {
-        sidebarList.textContent = "";
-        sidebarCount.textContent = evaluationOrder.length + " 条";
-        sidebarEmpty.style.display = evaluationOrder.length ? "none" : "";
-
-        evaluationOrder.forEach(function (key) {
-          var record = evaluations[key];
-          if (!record) return;
-
-          var note = document.createElement("div");
-          note.className = "rvx-eval-note";
-          note.title = "定位到" + record.module;
-          note.innerHTML =
-            '<span class="rvx-eval-note__dot"></span>' +
-            '<button type="button" class="rvx-eval-note__body" data-note-locate>' +
-              '<span class="rvx-eval-note__module"></span>' +
-              '<span class="rvx-eval-note__text"></span>' +
-            '</button>' +
-            '<span class="rvx-eval-note__actions">' +
-              '<button type="button" class="rvx-eval-note__action" data-note-edit>修改</button>' +
-              '<button type="button" class="rvx-eval-note__action is-delete" data-note-delete>删除</button>' +
-            '</span>';
-          note.querySelector(".rvx-eval-note__module").textContent = record.module + "：";
-          note.querySelector(".rvx-eval-note__text").textContent = record.text;
-          note.querySelector("[data-note-locate]").addEventListener("click", function () {
-            locateRecord(record);
-          });
-          note.querySelector("[data-note-edit]").addEventListener("click", function () {
-            openEvalModal(record);
-          });
-          note.querySelector("[data-note-delete]").addEventListener("click", function () {
-            deleteEvaluation(record);
-          });
-          record.note = note;
-          sidebarList.appendChild(note);
+      function updateFilledCount() {
+        var filled = 0;
+        sidebarRecords.forEach(function (record) {
+          if (record.field && record.field.classList.contains("has-value")) filled += 1;
         });
-
-        layoutNotes();
+        sidebarCount.textContent = filled + "/" + sidebarRecords.length + " 已填写";
       }
 
-      function deleteEvaluation(record) {
-        if (!record || !evaluations[record.key]) return;
+      function syncRecord(record) {
+        var value = record.input.value.trim();
 
-        delete evaluations[record.key];
-        var index = evaluationOrder.indexOf(record.key);
-        if (index !== -1) evaluationOrder.splice(index, 1);
+        if (value) {
+          record.text = value;
+          record.field.classList.add("has-value");
+          record.card.classList.add("rvx-eval-card--flagged");
 
-        unmarkRecord(record);
-        renderSidebar();
-        showToast("已删除“" + record.module + "”的审核意见");
+          if (evaluationOrder.indexOf(record.key) === -1) {
+            evaluationOrder.push(record.key);
+          }
+          evaluations[record.key] = record;
+        } else {
+          record.text = "";
+          record.field.classList.remove("has-value");
+          record.card.classList.remove("rvx-eval-card--flagged");
+
+          var index = evaluationOrder.indexOf(record.key);
+          if (index !== -1) evaluationOrder.splice(index, 1);
+          delete evaluations[record.key];
+        }
+        updateFilledCount();
+      }
+
+      function buildSidebarField(record) {
+        var field = document.createElement("div");
+        field.className = "rvx-eval-field";
+        field.setAttribute("data-eval-field", record.key);
+        field.innerHTML =
+          '<div class="rvx-eval-field__head">' +
+            '<span class="rvx-eval-field__name"></span>' +
+            '<button type="button" class="rvx-eval-field__clear" data-eval-clear>清空</button>' +
+          '</div>' +
+          '<textarea class="rvx-eval-field__input" rows="3" maxlength="500"></textarea>';
+        field.querySelector(".rvx-eval-field__name").textContent = record.module;
+
+        var input = field.querySelector("textarea");
+        input.placeholder = "请输入意见！";
+        input.setAttribute("aria-label", record.module + "审核意见");
+        input.addEventListener("input", function () {
+          syncRecord(record);
+        });
+        field.querySelector("[data-eval-clear]").addEventListener("click", function () {
+          input.value = "";
+          syncRecord(record);
+          input.focus();
+        });
+
+        record.field = field;
+        record.input = input;
+        sidebarList.appendChild(field);
       }
 
       function layoutNotes() {
-        if (!sidebarList || !evaluationOrder.length) return;
+        if (!sidebarList || !sidebarRecords.length) return;
         if (window.matchMedia && window.matchMedia("(max-width: 1180px)").matches) return;
 
         var sidebarRect = sidebar.getBoundingClientRect();
@@ -6136,12 +6211,11 @@ body.rvx-doc-viewer-open {
           hint ? hint.getBoundingClientRect().bottom - sidebarRect.top : 0
         ) + 14;
 
-        var firstCard = leftContainer.querySelector(".el-card");
+        var firstCard = sidebarRecords.length ? sidebarRecords[0].card : leftContainer.querySelector(".el-card");
         var firstCardOffset = firstCard ?
           (firstCard.getBoundingClientRect().top - sidebarRect.top) : 0;
-        var positioned = evaluationOrder.map(function (key) {
-          var record = evaluations[key];
-          if (!record || !record.note || !record.card) return null;
+        var positioned = sidebarRecords.map(function (record) {
+          if (!record || !record.field || !record.card) return null;
           var offset = 0;
           if (firstCard) {
             offset = record.card.getBoundingClientRect().top - firstCard.getBoundingClientRect().top;
@@ -6157,112 +6231,9 @@ body.rvx-doc-viewer-open {
         var previousBottom = minTop - 10;
         positioned.forEach(function (item) {
           var top = Math.max(item.top, minTop, previousBottom + 10);
-          item.record.note.style.top = top + "px";
-          previousBottom = top + item.record.note.offsetHeight;
+          item.record.field.style.top = top + "px";
+          previousBottom = top + item.record.field.offsetHeight;
         });
-      }
-
-      function buildEvalModal() {
-        var modal = document.createElement("div");
-        modal.className = "rvx-modal";
-        modal.setAttribute("data-rvx-eval-modal", "");
-        modal.setAttribute("aria-hidden", "true");
-        modal.innerHTML =
-          '<div class="rvx-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="rvx-eval-modal-title">' +
-            '<div class="rvx-modal__head">' +
-              '<div>' +
-                '<div class="rvx-modal__title" id="rvx-eval-modal-title">审核意见</div>' +
-                '<div class="rvx-modal__sub">审核意见会展示在右侧意见栏，并自动带入底部审批意见框</div>' +
-              '</div>' +
-              '<button type="button" class="rvx-modal__close" data-eval-close aria-label="关闭">×</button>' +
-            '</div>' +
-            '<div class="rvx-modal__body">' +
-              '<label class="rvx-form-label" for="rvx-eval-textarea"><span class="rvx-required">*</span>审核意见</label>' +
-              '<div class="rvx-textarea-wrap">' +
-                '<textarea class="rvx-textarea" id="rvx-eval-textarea" maxlength="500" placeholder="请输入审核意见，例如：路线不合理，请重新规划！"></textarea>' +
-                '<span class="rvx-textarea-count" data-eval-counter>0 / 500</span>' +
-              '</div>' +
-              '<div class="rvx-form-error" data-eval-error></div>' +
-            '</div>' +
-            '<div class="rvx-modal__foot">' +
-              '<button type="button" class="rvx-btn" data-eval-close>取消</button>' +
-              '<button type="button" class="rvx-btn is-primary" data-eval-save>保存意见</button>' +
-            '</div>' +
-          '</div>';
-
-        document.body.appendChild(modal);
-
-        var closeButtons = modal.querySelectorAll("[data-eval-close]");
-        for (var i = 0; i < closeButtons.length; i += 1) {
-          closeButtons[i].addEventListener("click", function () {
-            closeModal(modal);
-          });
-        }
-        modal.addEventListener("click", function (event) {
-          if (event.target === modal) closeModal(modal);
-        });
-
-        var textarea = modal.querySelector("#rvx-eval-textarea");
-        var counter = modal.querySelector("[data-eval-counter]");
-        textarea.addEventListener("input", function () {
-          counter.textContent = textarea.value.length + " / 500";
-          modal.querySelector("[data-eval-error]").textContent = "";
-        });
-        modal.querySelector("[data-eval-save]").addEventListener("click", saveEvaluation);
-        return modal;
-      }
-
-      function openEvalModal(record) {
-        if (!evalModal) evalModal = buildEvalModal();
-        currentEval = record;
-
-        var existing = evaluations[record.key];
-        var textarea = evalModal.querySelector("#rvx-eval-textarea");
-        var counter = evalModal.querySelector("[data-eval-counter]");
-        var error = evalModal.querySelector("[data-eval-error]");
-
-        evalModal.querySelector(".rvx-modal__title").textContent = "审核意见 · " + record.module;
-        textarea.value = existing ? existing.text : "";
-        counter.textContent = textarea.value.length + " / 500";
-        error.textContent = "";
-
-        openModal(evalModal);
-        window.setTimeout(function () {
-          textarea.focus();
-        }, 60);
-      }
-
-      function saveEvaluation() {
-        if (!currentEval) return;
-
-        var textarea = evalModal.querySelector("#rvx-eval-textarea");
-        var error = evalModal.querySelector("[data-eval-error]");
-        var value = textarea.value.trim();
-
-        if (!value) {
-          error.textContent = "请输入审核意见";
-          textarea.focus();
-          return;
-        }
-
-        var record = evaluations[currentEval.key];
-        if (!record) {
-          record = {
-            key: currentEval.key,
-            module: currentEval.module,
-            card: currentEval.card,
-            button: currentEval.button,
-            text: ""
-          };
-          evaluations[currentEval.key] = record;
-          evaluationOrder.push(currentEval.key);
-        }
-
-        record.text = value;
-        markRecord(record);
-        renderSidebar();
-        closeModal(evalModal);
-        showToast("审核意见已保存");
       }
 
       function buildApprovalModal() {
@@ -6332,8 +6303,9 @@ body.rvx-doc-viewer-open {
         var hint = approvalModal.querySelector("[data-approval-hint]");
         var sub = approvalModal.querySelector("[data-approval-sub]");
 
-        var lines = evaluationOrder.map(function (key) {
-          var record = evaluations[key];
+        var lines = sidebarRecords.filter(function (record) {
+          return record.text;
+        }).map(function (record) {
           return record.module + "：" + record.text;
         });
         var fullText = lines.join("\n");
@@ -6505,7 +6477,9 @@ body.rvx-doc-viewer-open {
         return card;
       }
 
-      var cards = Array.prototype.slice.call(leftContainer.querySelectorAll(".el-card"));
+      var cards = Array.prototype.slice.call(leftContainer.querySelectorAll(".el-card")).filter(function (card) {
+        return card.getClientRects().length > 0;
+      });
       cards.forEach(function (card, index) {
         var body = card.firstElementChild;
         if (!body || !body.classList.contains("el-card__body")) return;
@@ -6517,44 +6491,21 @@ body.rvx-doc-viewer-open {
             break;
           }
         }
-        if (!title || title.querySelector("[data-rvx-eval-trigger]")) return;
+        if (!title) return;
 
         var moduleName = readText(title);
         if (!moduleName) return;
 
         var key = "eval-" + index;
-        var trigger = document.createElement("button");
-        trigger.type = "button";
-        trigger.className = "rvx-eval-trigger";
-        trigger.setAttribute("data-rvx-eval-trigger", key);
-        trigger.setAttribute("aria-label", "填写" + moduleName + "审核意见");
-        trigger.innerHTML =
-          '<span class="rvx-eval-trigger__bulb" aria-hidden="true">' +
-            '<svg viewBox="0 0 16 16" width="9" height="9" fill="none" aria-hidden="true">' +
-              '<path d="M2.6 3.2h10.8v7.1H8.2L4.8 13v-2.7H2.6V3.2Z" fill="currentColor"/>' +
-            '</svg>' +
-          '</span>' +
-          '<span data-rvx-eval-trigger-label>审核意见</span>';
-
-        var titleText = document.createElement("span");
-        titleText.className = "rvx-eval-title-text";
-        while (title.firstChild) titleText.appendChild(title.firstChild);
-        title.appendChild(titleText);
-        title.appendChild(trigger);
-        title.classList.add("rvx-eval-title");
-
         card.setAttribute("data-rvx-eval-card", key);
         var record = {
           key: key,
           module: moduleName,
           card: card,
-          button: trigger
+          text: ""
         };
-        trigger.addEventListener("click", function (event) {
-          event.preventDefault();
-          event.stopPropagation();
-          openEvalModal(record);
-        });
+        sidebarRecords.push(record);
+        buildSidebarField(record);
       });
 
       processCard = buildProcessTable();
@@ -6585,7 +6536,8 @@ body.rvx-doc-viewer-open {
         closeModal(activeModal);
       });
 
-      renderSidebar();
+      updateFilledCount();
+      layoutNotes();
     }
 
     setupReviewEvaluation();
