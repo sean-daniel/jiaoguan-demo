@@ -718,7 +718,7 @@ html,body{background:#f0f2f5!important}
   width: 264px;
   min-width: 0;
   align-self: stretch;
-  padding: 16px;
+  padding: 0 16px 16px;
   border-radius: 4px;
   background: #fff;
   box-sizing: border-box;
@@ -730,6 +730,10 @@ html,body{background:#f0f2f5!important}
 }
 
 .rvx-eval-sidebar__head {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  left: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -772,10 +776,18 @@ html,body{background:#f0f2f5!important}
 }
 
 .rvx-eval-sidebar__hint {
-  margin-top: 8px;
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  left: 16px;
+  margin: 0;
   color: #9099aa;
   font-size: 12px;
   line-height: 18px;
+}
+
+.rvx-eval-sidebar__hint.is-compact {
+  top: 50px;
 }
 
 .rvx-eval-sidebar__empty {
@@ -931,7 +943,23 @@ html,body{background:#f0f2f5!important}
   position: absolute;
   right: 16px;
   left: 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border: 1px dashed #c6ccd6;
+  border-radius: 6px;
+  background: #fafbfc;
   box-sizing: border-box;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.rvx-eval-field:hover {
+  border-color: #aab3c2;
+}
+
+.rvx-eval-field:focus-within {
+  border-color: #8fa9dc;
+  background: #fff;
 }
 
 .rvx-eval-field__head {
@@ -989,11 +1017,12 @@ html,body{background:#f0f2f5!important}
 .rvx-eval-field__input {
   display: block;
   width: 100%;
-  height: 88px;
-  padding: 9px 10px;
-  border: 1px dashed #c6ccd6;
-  border-radius: 6px;
-  background: #fafbfc;
+  min-height: 0;
+  flex: 1 1 auto;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #303133;
   font-family: inherit;
   font-size: 13px;
@@ -1001,21 +1030,14 @@ html,body{background:#f0f2f5!important}
   outline: none;
   resize: none;
   box-sizing: border-box;
-  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .rvx-eval-field__input::placeholder {
   color: #b0b6c1;
 }
 
-.rvx-eval-field__input:hover {
-  border-color: #aab3c2;
-}
-
 .rvx-eval-field__input:focus {
-  border-color: #8fa9dc;
-  background: #fff;
-  box-shadow: 0 0 0 2px rgba(44, 91, 255, 0.06);
+  box-shadow: none;
 }
 
 .rvx-eval-sidebar__foot {
@@ -1561,7 +1583,17 @@ body.rvx-doc-viewer-open {
     flex-basis: auto;
     align-self: stretch;
     order: -1;
+    padding-top: 16px;
     overflow-y: visible;
+  }
+
+  .rvx-eval-sidebar__head {
+    position: static;
+  }
+
+  .rvx-eval-sidebar__hint {
+    position: static;
+    margin-top: 6px;
   }
 
   .rvx-eval-sidebar__list > .rvx-eval-note,
@@ -1570,6 +1602,8 @@ body.rvx-doc-viewer-open {
     right: auto;
     left: auto;
     width: 100%;
+    height: auto !important;
+    min-height: 92px;
     margin-top: 10px;
   }
 }
@@ -6062,6 +6096,19 @@ body.rvx-doc-viewer-open {
         return element ? (element.textContent || "").replace(/\s+/g, " ").trim() : "";
       }
 
+      function numberToCircle(number) {
+        if (number <= 20) {
+          return String.fromCharCode(0x2460 + number - 1);
+        }
+        if (number <= 35) {
+          return String.fromCharCode(0x3251 + number - 21);
+        }
+        if (number <= 50) {
+          return String.fromCharCode(0x32b1 + number - 36);
+        }
+        return "(" + number + ")";
+      }
+
       function showToast(message) {
         if (!toast) {
           toast = document.createElement("div");
@@ -6106,7 +6153,7 @@ body.rvx-doc-viewer-open {
           '<div class="rvx-eval-sidebar__title">审核意见</div>' +
           '<span class="rvx-eval-sidebar__count" data-eval-count>0/0 已填写</span>' +
         '</div>' +
-        '<div class="rvx-eval-sidebar__hint">在对应模块的虚线框内填写意见，提交审批时自动汇总</div>' +
+        '<div class="rvx-eval-sidebar__hint is-compact">填写后提交审批时自动汇总</div>' +
         '<div class="rvx-eval-sidebar__list" data-eval-list></div>';
 
       detailContainer.insertBefore(sidebar, leftContainer.nextSibling);
@@ -6204,35 +6251,25 @@ body.rvx-doc-viewer-open {
         if (window.matchMedia && window.matchMedia("(max-width: 1180px)").matches) return;
 
         var sidebarRect = sidebar.getBoundingClientRect();
-        var head = sidebar.querySelector(".rvx-eval-sidebar__head");
-        var hint = sidebar.querySelector(".rvx-eval-sidebar__hint");
-        var minTop = Math.max(
-          head ? head.getBoundingClientRect().bottom - sidebarRect.top : 0,
-          hint ? hint.getBoundingClientRect().bottom - sidebarRect.top : 0
-        ) + 14;
-
         var firstCard = sidebarRecords.length ? sidebarRecords[0].card : leftContainer.querySelector(".el-card");
         var firstCardOffset = firstCard ?
           (firstCard.getBoundingClientRect().top - sidebarRect.top) : 0;
         var positioned = sidebarRecords.map(function (record) {
-          if (!record || !record.field || !record.card) return null;
-          var offset = 0;
-          if (firstCard) {
-            offset = record.card.getBoundingClientRect().top - firstCard.getBoundingClientRect().top;
-          }
+          if (!record || !record.field || !record.card || !firstCard) return null;
+          var cardRect = record.card.getBoundingClientRect();
+          var offset = cardRect.top - firstCard.getBoundingClientRect().top;
           return {
             record: record,
-            top: firstCardOffset + offset
+            top: firstCardOffset + offset,
+            height: cardRect.height
           };
         }).filter(Boolean).sort(function (a, b) {
           return a.top - b.top;
         });
 
-        var previousBottom = minTop - 10;
         positioned.forEach(function (item) {
-          var top = Math.max(item.top, minTop, previousBottom + 10);
-          item.record.field.style.top = top + "px";
-          previousBottom = top + item.record.field.offsetHeight;
+          item.record.field.style.top = item.top + "px";
+          item.record.field.style.height = item.height + "px";
         });
       }
 
@@ -6305,8 +6342,8 @@ body.rvx-doc-viewer-open {
 
         var lines = sidebarRecords.filter(function (record) {
           return record.text;
-        }).map(function (record) {
-          return record.module + "：" + record.text;
+        }).map(function (record, index) {
+          return numberToCircle(index + 1) + record.text;
         });
         var fullText = lines.join("\n");
         var truncated = fullText.length > 500;
@@ -6318,7 +6355,7 @@ body.rvx-doc-viewer-open {
         sub.textContent = activityName || "活动出行审批";
 
         if (lines.length) {
-          hint.textContent = "已带入 " + lines.length + " 条模块审核意见" +
+          hint.textContent = "已带入 " + lines.length + " 条审核意见" +
             (truncated ? "（超出 500 字已截断）" : "");
         } else {
           hint.textContent = "暂无模块审核意见，可直接填写审核意见";
