@@ -712,9 +712,676 @@ html,body{background:#f0f2f5!important}
   color: #2c5bff;
 }
 
+.rvx-eval-sidebar {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 264px;
+  width: 264px;
+  max-height: calc(100vh - 110px);
+  min-width: 0;
+  align-self: flex-start;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 4px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.app-main.rvx-eval-page {
+  overflow: visible !important;
+}
+
+.rvx-eval-sidebar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rvx-eval-sidebar__title,
+.rvx-process-title {
+  position: relative;
+  padding-left: 10px;
+  color: #303133;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.rvx-eval-sidebar__title::before,
+.rvx-process-title::before {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 4px;
+  border-radius: 4px;
+  background: #165dff;
+  content: "";
+}
+
+.rvx-eval-sidebar__count {
+  flex-shrink: 0;
+  min-width: 42px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f2f5fb;
+  color: #697386;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.rvx-eval-sidebar__hint {
+  margin-top: 8px;
+  color: #9099aa;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.rvx-eval-sidebar__empty {
+  margin-top: 14px;
+  padding: 22px 14px;
+  border: 1px dashed #dfe5ef;
+  border-radius: 8px;
+  background: #fafbfe;
+  color: #98a1b2;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.rvx-eval-sidebar__empty strong {
+  display: block;
+  color: #606a7b;
+  font-size: 13px;
+}
+
+.rvx-eval-sidebar__empty-icon {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 8px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eef3ff;
+  color: #2c5bff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.rvx-eval-sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rvx-eval-note {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid #ffd6d2;
+  border-left: 3px solid #f56c6c;
+  border-radius: 6px;
+  background: #fff7f6;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  box-sizing: border-box;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.rvx-eval-note:hover {
+  border-color: #ffb8b1;
+  background: #fff1ef;
+}
+
+.rvx-eval-note__dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f56c6c;
+}
+
+.rvx-eval-note__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.rvx-eval-note__module {
+  display: block;
+  color: #8f2b22;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.rvx-eval-note__text {
+  display: -webkit-box;
+  margin-top: 3px;
+  overflow: hidden;
+  color: #d93026;
+  font-size: 13px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.rvx-eval-note__locate {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #b96b64;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.rvx-eval-sidebar__foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #e7ebf3;
+  color: #9aa3b3;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.section-title.rvx-eval-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rvx-eval-title-text {
+  min-width: 0;
+}
+
+.rvx-eval-trigger {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid #d6e2ff;
+  border-radius: 999px;
+  background: #f4f8ff;
+  color: #2c5bff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.rvx-eval-trigger:hover {
+  border-color: #9eb8ff;
+  background: #eaf1ff;
+  color: #1f49df;
+}
+
+.rvx-eval-trigger__bulb {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #2c5bff;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rvx-eval-trigger.is-done {
+  border-color: #ffc9c5;
+  background: #fff3f2;
+  color: #d93026;
+}
+
+.rvx-eval-trigger.is-done .rvx-eval-trigger__bulb {
+  background: #f56c6c;
+}
+
+.el-card.rvx-eval-card--flagged {
+  box-shadow: inset 3px 0 0 #f56c6c, 0 2px 12px rgba(245, 108, 108, 0.08);
+}
+
+.el-card.rvx-eval-card--flagged .section-title {
+  color: #c9362c;
+}
+
+.el-card.rvx-eval-card--flagged .section-title::before {
+  background: #f56c6c;
+}
+
+.el-card.rvx-eval-card--flash {
+  animation: rvx-eval-card-flash 1.2s ease;
+}
+
+@keyframes rvx-eval-card-flash {
+  0%,
+  100% {
+    box-shadow: inset 3px 0 0 #f56c6c, 0 2px 12px rgba(245, 108, 108, 0.08);
+  }
+
+  35% {
+    box-shadow: inset 3px 0 0 #f56c6c, 0 0 0 5px rgba(245, 108, 108, 0.2);
+  }
+}
+
+.rvx-process-card {
+  margin: 16px 0;
+  padding: 18px 20px 20px;
+  border-radius: 4px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.rvx-process-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.rvx-process-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #606266;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.rvx-process-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rvx-process-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #303133;
+}
+
+.rvx-process-legend .is-pending i {
+  background: #165dff;
+}
+
+.rvx-process-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+}
+
+.rvx-process-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.rvx-process-table th {
+  padding: 11px 12px;
+  border-bottom: 1px solid #e4e7ed;
+  background: #f7f9fc;
+  color: #606266;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: left;
+}
+
+.rvx-process-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #edf0f5;
+  color: #303133;
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.rvx-process-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.rvx-process-table .is-pending td {
+  background: #f5f8ff;
+  color: #165dff;
+}
+
+.rvx-process-table th:nth-child(1) {
+  width: 15%;
+}
+
+.rvx-process-table th:nth-child(2) {
+  width: 28%;
+}
+
+.rvx-process-table th:nth-child(3) {
+  width: 12%;
+}
+
+.rvx-process-table th:nth-child(4),
+.rvx-process-table th:nth-child(5) {
+  width: 16%;
+}
+
+.rvx-process-table th:nth-child(6) {
+  width: 13%;
+}
+
+.rvx-process-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.rvx-process-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #303133;
+}
+
+.rvx-process-table .is-pending .rvx-process-dot {
+  background: #165dff;
+  box-shadow: 0 0 0 4px rgba(22, 93, 255, 0.12);
+}
+
+.rvx-process-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f2f3f5;
+  color: #303133;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.rvx-process-table .is-pending .rvx-process-status {
+  background: #e8efff;
+  color: #165dff;
+}
+
+.rvx-modal {
+  position: fixed;
+  z-index: 5000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(16, 24, 40, 0.54);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.rvx-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.rvx-modal__dialog {
+  width: min(520px, 100%);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(13, 20, 35, 0.32);
+  transform: translateY(12px) scale(0.99);
+  transition: transform 0.2s ease;
+}
+
+.rvx-modal.is-open .rvx-modal__dialog {
+  transform: none;
+}
+
+.rvx-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px 0;
+}
+
+.rvx-modal__title {
+  color: #1f2a3d;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.rvx-modal__sub {
+  margin-top: 4px;
+  color: #8a94a6;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.rvx-modal__close {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f4f6fa;
+  color: #606a7b;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.rvx-modal__close:hover {
+  background: #e9edf5;
+  color: #303133;
+}
+
+.rvx-modal__body {
+  padding: 18px 20px 0;
+}
+
+.rvx-form-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #303133;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.rvx-required {
+  margin-right: 4px;
+  color: #f56c6c;
+}
+
+.rvx-textarea-wrap {
+  position: relative;
+}
+
+.rvx-textarea {
+  display: block;
+  width: 100%;
+  height: 150px;
+  padding: 10px 12px 30px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+  color: #303133;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  outline: none;
+  resize: vertical;
+  box-sizing: border-box;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.rvx-textarea:focus {
+  border-color: #2c5bff;
+  box-shadow: 0 0 0 2px rgba(44, 91, 255, 0.1);
+}
+
+.rvx-textarea::placeholder {
+  color: #a8abb2;
+}
+
+.rvx-textarea-count {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  color: #a8abb2;
+  font-size: 12px;
+  line-height: 18px;
+  pointer-events: none;
+}
+
+.rvx-form-error {
+  min-height: 18px;
+  margin-top: 4px;
+  color: #f56c6c;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.rvx-approval-hint {
+  margin-top: 2px;
+  color: #6b7890;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.rvx-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px 20px;
+}
+
+.rvx-btn {
+  min-width: 78px;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+  color: #606266;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 32px;
+  text-align: center;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.rvx-btn:hover {
+  border-color: #b8c7ff;
+  color: #2c5bff;
+}
+
+.rvx-btn.is-primary {
+  border-color: #2c5bff;
+  background: #2c5bff;
+  color: #fff;
+}
+
+.rvx-btn.is-primary:hover {
+  border-color: #1f49df;
+  background: #1f49df;
+  color: #fff;
+}
+
+.rvx-btn.is-danger {
+  border-color: #f56c6c;
+  background: #f56c6c;
+  color: #fff;
+}
+
+.rvx-btn.is-danger:hover {
+  border-color: #e45656;
+  background: #e45656;
+  color: #fff;
+}
+
+.rvx-toast {
+  position: fixed;
+  z-index: 6000;
+  top: 20px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(13, 20, 35, 0.2);
+  color: #303133;
+  font-size: 13px;
+  line-height: 20px;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.rvx-toast::before {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #2c5bff;
+  content: "";
+}
+
+.rvx-toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+body.rvx-modal-open {
+  overflow: hidden;
+}
+
 body.rvx-preview-open,
 body.rvx-doc-viewer-open {
   overflow: hidden;
+}
+
+@media (max-width: 1180px) {
+  .detail-container.rvx-detail-with-eval {
+    flex-direction: column;
+  }
+
+  .rvx-eval-sidebar {
+    position: static;
+    width: 100%;
+    max-height: none;
+    flex-basis: auto;
+    align-self: stretch;
+    overflow-y: visible;
+  }
 }
 
 @media (max-width: 900px) {
@@ -752,6 +1419,20 @@ body.rvx-doc-viewer-open {
   .rvx-doc-viewer__close {
     top: 8px;
     right: 8px;
+  }
+
+  .rvx-process-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .rvx-process-table {
+    min-width: 820px;
+  }
+
+  .rvx-modal {
+    padding: 14px;
   }
 }
 </style>
@@ -5168,6 +5849,549 @@ body.rvx-doc-viewer-open {
       oldTravelCard.parentNode.removeChild(oldTravelCard);
     }
 
+    function setupReviewEvaluation() {
+      if (document.querySelector("[data-rvx-eval-sidebar]")) return;
+
+      var detailContainer = document.querySelector(".detail-container");
+      var leftContainer = document.querySelector(".detail-container > .left-container");
+      var main = document.querySelector(".detail-container-main");
+      var approvalCard = document.querySelector(".approval-card");
+      if (!detailContainer || !leftContainer || !main) return;
+
+      var evaluations = {};
+      var evaluationOrder = [];
+      var evalModal = null;
+      var approvalModal = null;
+      var activeModal = null;
+      var lastFocused = null;
+      var currentEval = null;
+      var processCard = null;
+      var toast = null;
+      var toastTimer = null;
+
+      function readText(element) {
+        return element ? (element.textContent || "").replace(/\s+/g, " ").trim() : "";
+      }
+
+      function showToast(message) {
+        if (!toast) {
+          toast = document.createElement("div");
+          toast.className = "rvx-toast";
+          document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.classList.add("is-show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          toast.classList.remove("is-show");
+        }, 2200);
+      }
+
+      function openModal(modal) {
+        if (!modal) return;
+        lastFocused = document.activeElement;
+        activeModal = modal;
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("rvx-modal-open");
+      }
+
+      function closeModal(modal) {
+        if (!modal) return;
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("rvx-modal-open");
+        if (lastFocused && typeof lastFocused.focus === "function") {
+          lastFocused.focus();
+        }
+        lastFocused = null;
+        if (activeModal === modal) activeModal = null;
+      }
+
+      var sidebar = document.createElement("aside");
+      sidebar.className = "rvx-eval-sidebar";
+      sidebar.setAttribute("data-rvx-eval-sidebar", "");
+      sidebar.setAttribute("aria-label", "审核评价");
+      sidebar.innerHTML =
+        '<div class="rvx-eval-sidebar__head">' +
+          '<div class="rvx-eval-sidebar__title">审核评价</div>' +
+          '<span class="rvx-eval-sidebar__count" data-eval-count>0 条</span>' +
+        '</div>' +
+        '<div class="rvx-eval-sidebar__hint">点击各模块左侧“评价”按钮添加意见</div>' +
+        '<div class="rvx-eval-sidebar__list" data-eval-list></div>' +
+        '<div class="rvx-eval-sidebar__empty" data-eval-empty>' +
+          '<div class="rvx-eval-sidebar__empty-icon">评</div>' +
+          '<strong>暂无评价</strong>' +
+          '<span>评价后将在这里汇总，并标红对应模块</span>' +
+        '</div>' +
+        '<div class="rvx-eval-sidebar__foot">评价内容会自动带入底部审批意见框</div>';
+
+      detailContainer.insertBefore(sidebar, leftContainer);
+      detailContainer.classList.add("rvx-detail-with-eval");
+
+      var appMain = document.querySelector(".app-main");
+      if (appMain) appMain.classList.add("rvx-eval-page");
+
+      var sidebarList = sidebar.querySelector("[data-eval-list]");
+      var sidebarCount = sidebar.querySelector("[data-eval-count]");
+      var sidebarEmpty = sidebar.querySelector("[data-eval-empty]");
+
+      function markRecord(record) {
+        if (!record) return;
+        record.card.classList.add("rvx-eval-card--flagged");
+        record.button.classList.add("is-done");
+        var label = record.button.querySelector("[data-rvx-eval-trigger-label]");
+        if (label) label.textContent = "已评价";
+        record.button.setAttribute("aria-label", "修改对" + record.module + "的评价");
+      }
+
+      function locateRecord(record) {
+        if (!record || !record.card) return;
+        record.card.scrollIntoView({ behavior: "smooth", block: "center" });
+        record.card.classList.remove("rvx-eval-card--flash");
+        void record.card.offsetWidth;
+        record.card.classList.add("rvx-eval-card--flash");
+        window.setTimeout(function () {
+          record.card.classList.remove("rvx-eval-card--flash");
+        }, 1300);
+      }
+
+      function renderSidebar() {
+        sidebarList.textContent = "";
+        sidebarCount.textContent = evaluationOrder.length + " 条";
+        sidebarEmpty.style.display = evaluationOrder.length ? "none" : "";
+
+        evaluationOrder.forEach(function (key) {
+          var record = evaluations[key];
+          if (!record) return;
+
+          var note = document.createElement("button");
+          note.type = "button";
+          note.className = "rvx-eval-note";
+          note.title = "定位到" + record.module;
+          note.innerHTML =
+            '<span class="rvx-eval-note__dot"></span>' +
+            '<span class="rvx-eval-note__body">' +
+              '<span class="rvx-eval-note__module"></span>' +
+              '<span class="rvx-eval-note__text"></span>' +
+            '</span>' +
+            '<span class="rvx-eval-note__locate">定位</span>';
+          note.querySelector(".rvx-eval-note__module").textContent = record.module + "：";
+          note.querySelector(".rvx-eval-note__text").textContent = record.text;
+          note.addEventListener("click", function () {
+            locateRecord(record);
+          });
+          sidebarList.appendChild(note);
+        });
+      }
+
+      function buildEvalModal() {
+        var modal = document.createElement("div");
+        modal.className = "rvx-modal";
+        modal.setAttribute("data-rvx-eval-modal", "");
+        modal.setAttribute("aria-hidden", "true");
+        modal.innerHTML =
+          '<div class="rvx-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="rvx-eval-modal-title">' +
+            '<div class="rvx-modal__head">' +
+              '<div>' +
+                '<div class="rvx-modal__title" id="rvx-eval-modal-title">评价</div>' +
+                '<div class="rvx-modal__sub">评价内容会展示在左侧审核评价栏，并自动带入审批意见</div>' +
+              '</div>' +
+              '<button type="button" class="rvx-modal__close" data-eval-close aria-label="关闭">×</button>' +
+            '</div>' +
+            '<div class="rvx-modal__body">' +
+              '<label class="rvx-form-label" for="rvx-eval-textarea"><span class="rvx-required">*</span>评价内容</label>' +
+              '<div class="rvx-textarea-wrap">' +
+                '<textarea class="rvx-textarea" id="rvx-eval-textarea" maxlength="500" placeholder="请输入评价，例如：路线不合理，请重新规划！"></textarea>' +
+                '<span class="rvx-textarea-count" data-eval-counter>0 / 500</span>' +
+              '</div>' +
+              '<div class="rvx-form-error" data-eval-error></div>' +
+            '</div>' +
+            '<div class="rvx-modal__foot">' +
+              '<button type="button" class="rvx-btn" data-eval-close>取消</button>' +
+              '<button type="button" class="rvx-btn is-primary" data-eval-save>保存评价</button>' +
+            '</div>' +
+          '</div>';
+
+        document.body.appendChild(modal);
+
+        var closeButtons = modal.querySelectorAll("[data-eval-close]");
+        for (var i = 0; i < closeButtons.length; i += 1) {
+          closeButtons[i].addEventListener("click", function () {
+            closeModal(modal);
+          });
+        }
+        modal.addEventListener("click", function (event) {
+          if (event.target === modal) closeModal(modal);
+        });
+
+        var textarea = modal.querySelector("#rvx-eval-textarea");
+        var counter = modal.querySelector("[data-eval-counter]");
+        textarea.addEventListener("input", function () {
+          counter.textContent = textarea.value.length + " / 500";
+          modal.querySelector("[data-eval-error]").textContent = "";
+        });
+        modal.querySelector("[data-eval-save]").addEventListener("click", saveEvaluation);
+        return modal;
+      }
+
+      function openEvalModal(record) {
+        if (!evalModal) evalModal = buildEvalModal();
+        currentEval = record;
+
+        var existing = evaluations[record.key];
+        var textarea = evalModal.querySelector("#rvx-eval-textarea");
+        var counter = evalModal.querySelector("[data-eval-counter]");
+        var error = evalModal.querySelector("[data-eval-error]");
+
+        evalModal.querySelector(".rvx-modal__title").textContent = "评价 · " + record.module;
+        textarea.value = existing ? existing.text : "";
+        counter.textContent = textarea.value.length + " / 500";
+        error.textContent = "";
+
+        openModal(evalModal);
+        window.setTimeout(function () {
+          textarea.focus();
+        }, 60);
+      }
+
+      function saveEvaluation() {
+        if (!currentEval) return;
+
+        var textarea = evalModal.querySelector("#rvx-eval-textarea");
+        var error = evalModal.querySelector("[data-eval-error]");
+        var value = textarea.value.trim();
+
+        if (!value) {
+          error.textContent = "请输入评价内容";
+          textarea.focus();
+          return;
+        }
+
+        var record = evaluations[currentEval.key];
+        if (!record) {
+          record = {
+            key: currentEval.key,
+            module: currentEval.module,
+            card: currentEval.card,
+            button: currentEval.button,
+            text: ""
+          };
+          evaluations[currentEval.key] = record;
+          evaluationOrder.push(currentEval.key);
+        }
+
+        record.text = value;
+        markRecord(record);
+        renderSidebar();
+        closeModal(evalModal);
+        showToast("评价已保存");
+      }
+
+      function buildApprovalModal() {
+        var modal = document.createElement("div");
+        modal.className = "rvx-modal";
+        modal.setAttribute("data-rvx-approval-modal", "");
+        modal.setAttribute("aria-hidden", "true");
+        modal.innerHTML =
+          '<div class="rvx-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="rvx-approval-title">' +
+            '<div class="rvx-modal__head">' +
+              '<div>' +
+                '<div class="rvx-modal__title" id="rvx-approval-title">审批</div>' +
+                '<div class="rvx-modal__sub" data-approval-sub></div>' +
+              '</div>' +
+              '<button type="button" class="rvx-modal__close" data-approval-close aria-label="关闭">×</button>' +
+            '</div>' +
+            '<div class="rvx-modal__body">' +
+              '<label class="rvx-form-label" for="rvx-approval-textarea"><span class="rvx-required">*</span>审核意见</label>' +
+              '<div class="rvx-textarea-wrap">' +
+                '<textarea class="rvx-textarea" id="rvx-approval-textarea" maxlength="500" placeholder="请输入审核意见"></textarea>' +
+                '<span class="rvx-textarea-count" data-approval-counter>0 / 500</span>' +
+              '</div>' +
+              '<div class="rvx-form-error" data-approval-error></div>' +
+              '<div class="rvx-approval-hint" data-approval-hint></div>' +
+            '</div>' +
+            '<div class="rvx-modal__foot">' +
+              '<button type="button" class="rvx-btn" data-approval-close>取消</button>' +
+              '<button type="button" class="rvx-btn is-danger" data-approval-action="reject">驳回</button>' +
+              '<button type="button" class="rvx-btn is-primary" data-approval-action="pass">通过</button>' +
+            '</div>' +
+          '</div>';
+
+        document.body.appendChild(modal);
+
+        var closeButtons = modal.querySelectorAll("[data-approval-close]");
+        for (var i = 0; i < closeButtons.length; i += 1) {
+          closeButtons[i].addEventListener("click", function () {
+            closeModal(modal);
+          });
+        }
+        modal.addEventListener("click", function (event) {
+          if (event.target === modal) closeModal(modal);
+        });
+
+        var textarea = modal.querySelector("#rvx-approval-textarea");
+        var counter = modal.querySelector("[data-approval-counter]");
+        textarea.addEventListener("input", function () {
+          counter.textContent = textarea.value.length + " / 500";
+          modal.querySelector("[data-approval-error]").textContent = "";
+        });
+
+        var actionButtons = modal.querySelectorAll("[data-approval-action]");
+        for (var j = 0; j < actionButtons.length; j += 1) {
+          actionButtons[j].addEventListener("click", function (event) {
+            submitApproval(event.currentTarget.getAttribute("data-approval-action"));
+          });
+        }
+        return modal;
+      }
+
+      function openApprovalModal() {
+        if (!approvalModal) approvalModal = buildApprovalModal();
+
+        var textarea = approvalModal.querySelector("#rvx-approval-textarea");
+        var counter = approvalModal.querySelector("[data-approval-counter]");
+        var error = approvalModal.querySelector("[data-approval-error]");
+        var hint = approvalModal.querySelector("[data-approval-hint]");
+        var sub = approvalModal.querySelector("[data-approval-sub]");
+
+        var lines = evaluationOrder.map(function (key) {
+          var record = evaluations[key];
+          return record.module + "：" + record.text;
+        });
+        var fullText = lines.join("\n");
+        var truncated = fullText.length > 500;
+        textarea.value = truncated ? fullText.slice(0, 500) : fullText;
+        counter.textContent = textarea.value.length + " / 500";
+        error.textContent = "";
+
+        var activityName = readText(document.querySelector(".base-info-table .value-cell"));
+        sub.textContent = activityName || "活动出行审批";
+
+        if (lines.length) {
+          hint.textContent = "已带入 " + lines.length + " 条模块评价意见" +
+            (truncated ? "（超出 500 字已截断）" : "");
+        } else {
+          hint.textContent = "暂无模块评价，可直接填写审核意见";
+        }
+
+        openModal(approvalModal);
+        window.setTimeout(function () {
+          textarea.focus();
+        }, 60);
+      }
+
+      function submitApproval(action) {
+        var textarea = approvalModal.querySelector("#rvx-approval-textarea");
+        var error = approvalModal.querySelector("[data-approval-error]");
+        if (!textarea.value.trim()) {
+          error.textContent = "请输入审核意见";
+          textarea.focus();
+          return;
+        }
+
+        closeModal(approvalModal);
+        showToast(action === "pass" ? "审批已通过（演示）" : "已驳回，等待整改（演示）");
+      }
+
+      function buildProcessTable() {
+        var rightContainer = detailContainer.querySelector(".right-container");
+        if (!rightContainer) return null;
+
+        var rows = Array.prototype.slice.call(
+          rightContainer.querySelectorAll(".el-timeline-item")
+        ).map(function (item) {
+          var fields = {};
+          var contentLines = item.querySelectorAll(".timeline-content > div");
+          for (var i = 0; i < contentLines.length; i += 1) {
+            var raw = readText(contentLines[i]);
+            var separator = raw.indexOf(":");
+            if (separator === -1) separator = raw.indexOf("：");
+            if (separator === -1) continue;
+            fields[raw.slice(0, separator).trim()] = raw.slice(separator + 1).trim();
+          }
+
+          var status = fields["状态"] || "—";
+          var kind = "neutral";
+          if (/通过|完成|已审批/.test(status)) kind = "approved";
+          else if (/待|审核中/.test(status)) kind = "pending";
+
+          return {
+            title: readText(item.querySelector(".timeline-title")) || "—",
+            handler: fields["办理人"] || "—",
+            status: status,
+            start: fields["开始时间"] || "—",
+            end: fields["结束时间"] || "—",
+            duration: fields["审批时长"] || "—",
+            kind: kind
+          };
+        });
+
+        if (!rows.length) return null;
+
+        var card = document.createElement("section");
+        card.className = "rvx-process-card";
+        card.setAttribute("aria-label", "活动流程进度");
+
+        var head = document.createElement("div");
+        head.className = "rvx-process-head";
+        head.innerHTML =
+          '<div class="rvx-process-title">活动流程进度</div>' +
+          '<div class="rvx-process-legend">' +
+            '<span><i></i>已审批</span>' +
+            '<span class="is-pending"><i></i>待审批</span>' +
+          '</div>';
+        card.appendChild(head);
+
+        var wrap = document.createElement("div");
+        wrap.className = "rvx-process-table-wrap";
+
+        var table = document.createElement("table");
+        table.className = "rvx-process-table";
+
+        var thead = document.createElement("thead");
+        var headRow = document.createElement("tr");
+        ["环节", "办理单位 / 办理人", "状态", "开始时间", "结束时间", "审批时长"].forEach(function (label) {
+          var th = document.createElement("th");
+          th.textContent = label;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        rows.forEach(function (row) {
+          var tr = document.createElement("tr");
+          tr.className = row.kind === "pending" ? "is-pending" :
+            (row.kind === "approved" ? "is-approved" : "is-neutral");
+
+          var stepCell = document.createElement("td");
+          var step = document.createElement("span");
+          step.className = "rvx-process-step";
+          var dot = document.createElement("span");
+          dot.className = "rvx-process-dot";
+          step.appendChild(dot);
+          step.appendChild(document.createTextNode(row.title));
+          stepCell.appendChild(step);
+          tr.appendChild(stepCell);
+
+          var handlerCell = document.createElement("td");
+          handlerCell.textContent = row.handler;
+          tr.appendChild(handlerCell);
+
+          var statusCell = document.createElement("td");
+          var status = document.createElement("span");
+          status.className = "rvx-process-status";
+          status.textContent = row.status;
+          statusCell.appendChild(status);
+          tr.appendChild(statusCell);
+
+          [row.start, row.end, row.duration].forEach(function (value) {
+            var td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        card.appendChild(wrap);
+
+        if (approvalCard && approvalCard.parentNode === main) {
+          main.insertBefore(card, approvalCard);
+        } else {
+          main.appendChild(card);
+        }
+
+        rightContainer.style.display = "none";
+        rightContainer.setAttribute("aria-hidden", "true");
+        return card;
+      }
+
+      var cards = Array.prototype.slice.call(leftContainer.querySelectorAll(".el-card"));
+      cards.forEach(function (card, index) {
+        var body = card.firstElementChild;
+        if (!body || !body.classList.contains("el-card__body")) return;
+
+        var title = null;
+        for (var i = 0; i < body.children.length; i += 1) {
+          if (body.children[i].classList.contains("section-title")) {
+            title = body.children[i];
+            break;
+          }
+        }
+        if (!title || title.querySelector("[data-rvx-eval-trigger]")) return;
+
+        var moduleName = readText(title);
+        if (!moduleName) return;
+
+        var key = "eval-" + index;
+        var trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "rvx-eval-trigger";
+        trigger.setAttribute("data-rvx-eval-trigger", key);
+        trigger.setAttribute("aria-label", "评价" + moduleName);
+        trigger.innerHTML =
+          '<span class="rvx-eval-trigger__bulb" aria-hidden="true">' +
+            '<svg viewBox="0 0 16 16" width="9" height="9" fill="none" aria-hidden="true">' +
+              '<path d="M2.6 3.2h10.8v7.1H8.2L4.8 13v-2.7H2.6V3.2Z" fill="currentColor"/>' +
+            '</svg>' +
+          '</span>' +
+          '<span data-rvx-eval-trigger-label>评价</span>';
+
+        var titleText = document.createElement("span");
+        titleText.className = "rvx-eval-title-text";
+        while (title.firstChild) titleText.appendChild(title.firstChild);
+        title.appendChild(trigger);
+        title.appendChild(titleText);
+        title.classList.add("rvx-eval-title");
+
+        card.setAttribute("data-rvx-eval-card", key);
+        var record = {
+          key: key,
+          module: moduleName,
+          card: card,
+          button: trigger
+        };
+        trigger.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          openEvalModal(record);
+        });
+      });
+
+      processCard = buildProcessTable();
+
+      document.addEventListener("click", function (event) {
+        var target = event.target;
+        if (!target || typeof target.closest !== "function") return;
+        var button = target.closest("button");
+        if (!button || !button.closest(".approval-card")) return;
+
+        var label = readText(button);
+        if (label === "审批") {
+          event.preventDefault();
+          event.stopPropagation();
+          openApprovalModal();
+        } else if (label === "流程进度") {
+          event.preventDefault();
+          event.stopPropagation();
+          if (processCard) {
+            processCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      }, true);
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape" || !activeModal) return;
+        event.preventDefault();
+        closeModal(activeModal);
+      });
+
+      renderSidebar();
+    }
+
+    setupReviewEvaluation();
     document.documentElement.setAttribute("data-rvx-ready", "1");
   }
 
