@@ -825,14 +825,12 @@ html,body{background:#f0f2f5!important}
 .rvx-eval-note {
   display: flex;
   width: 100%;
-  align-items: flex-start;
   gap: 8px;
   padding: 11px 12px;
   border: 1px solid #ffd6d2;
   border-left: 3px solid #f56c6c;
   border-radius: 6px;
   background: #fff7f6;
-  cursor: pointer;
   font-family: inherit;
   text-align: left;
   box-sizing: border-box;
@@ -842,6 +840,14 @@ html,body{background:#f0f2f5!important}
 .rvx-eval-note:hover {
   border-color: #ffb8b1;
   background: #fff1ef;
+}
+
+.rvx-eval-note__dot {
+  margin-top: 7px;
+}
+
+.rvx-eval-note__actions {
+  align-self: flex-start;
 }
 
 .rvx-eval-note__dot {
@@ -856,6 +862,12 @@ html,body{background:#f0f2f5!important}
 .rvx-eval-note__body {
   min-width: 0;
   flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
 }
 
 .rvx-eval-note__module {
@@ -884,6 +896,35 @@ html,body{background:#f0f2f5!important}
   color: #b96b64;
   font-size: 11px;
   line-height: 18px;
+}
+
+.rvx-eval-note__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+.rvx-eval-note__action {
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #b96b64;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.rvx-eval-note__action:hover {
+  background: #ffe3e0;
+  color: #c9362c;
+}
+
+.rvx-eval-note__action.is-delete:hover {
+  background: #fde2e0;
+  color: #d93026;
 }
 
 .rvx-eval-sidebar__foot {
@@ -6009,6 +6050,17 @@ body.rvx-doc-viewer-open {
         record.button.setAttribute("aria-label", "修改对" + record.module + "的审核意见");
       }
 
+      function unmarkRecord(record) {
+        if (!record) return;
+        record.card.classList.remove("rvx-eval-card--flagged");
+        record.card.classList.remove("rvx-eval-card--flash");
+        record.button.classList.remove("is-done");
+        var label = record.button.querySelector("[data-rvx-eval-trigger-label]");
+        if (label) label.textContent = "审核意见";
+        record.button.setAttribute("aria-label", "填写" + record.module + "审核意见");
+        record.note = null;
+      }
+
       function locateRecord(record) {
         if (!record || !record.card) return;
         record.card.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -6029,27 +6081,47 @@ body.rvx-doc-viewer-open {
           var record = evaluations[key];
           if (!record) return;
 
-          var note = document.createElement("button");
-          note.type = "button";
+          var note = document.createElement("div");
           note.className = "rvx-eval-note";
           note.title = "定位到" + record.module;
           note.innerHTML =
             '<span class="rvx-eval-note__dot"></span>' +
-            '<span class="rvx-eval-note__body">' +
+            '<button type="button" class="rvx-eval-note__body" data-note-locate>' +
               '<span class="rvx-eval-note__module"></span>' +
               '<span class="rvx-eval-note__text"></span>' +
-            '</span>' +
-            '<span class="rvx-eval-note__locate">定位</span>';
+            '</button>' +
+            '<span class="rvx-eval-note__actions">' +
+              '<button type="button" class="rvx-eval-note__action" data-note-edit>修改</button>' +
+              '<button type="button" class="rvx-eval-note__action is-delete" data-note-delete>删除</button>' +
+            '</span>';
           note.querySelector(".rvx-eval-note__module").textContent = record.module + "：";
           note.querySelector(".rvx-eval-note__text").textContent = record.text;
-          note.addEventListener("click", function () {
+          note.querySelector("[data-note-locate]").addEventListener("click", function () {
             locateRecord(record);
+          });
+          note.querySelector("[data-note-edit]").addEventListener("click", function () {
+            openEvalModal(record);
+          });
+          note.querySelector("[data-note-delete]").addEventListener("click", function () {
+            deleteEvaluation(record);
           });
           record.note = note;
           sidebarList.appendChild(note);
         });
 
         layoutNotes();
+      }
+
+      function deleteEvaluation(record) {
+        if (!record || !evaluations[record.key]) return;
+
+        delete evaluations[record.key];
+        var index = evaluationOrder.indexOf(record.key);
+        if (index !== -1) evaluationOrder.splice(index, 1);
+
+        unmarkRecord(record);
+        renderSidebar();
+        showToast("已删除“" + record.module + "”的审核意见");
       }
 
       function layoutNotes() {
